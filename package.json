@@ -1,12 +1,13 @@
 {
   "name": "self-healing-mcp-vibe",
-  "version": "0.1.0",
-  "description": "An MCP server that self-heals build errors.",
+  "version": "0.2.0",
+  "description": "An MCP server that runs build commands, classifies common failures, applies safe fixes and retries.",
   "main": "build/server.js",
   "scripts": {
     "build": "tsc",
     "start": "node build/server.js",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "test": "npm run build && node --test tests/classify.test.mjs tests/doctor.test.mjs"
   },
   "bin": {
     "self-healing-mcp": "./build/server.js"
@@ -16,11 +17,13 @@
   ],
   "keywords": [
     "mcp",
-    "agent",
+    "model-context-protocol",
+    "coding-agent",
     "self-healing",
-    "automation"
+    "build-automation",
+    "developer-tools"
   ],
-  "author": "Antigravity",
+  "author": "Decnet Games",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.1",
@@ -36,5 +39,16 @@
     "@types/node": "^20.11.0",
     "@types/ora": "^3.1.0",
     "typescript": "^5.3.3"
+  },
+  "homepage": "https://github.com/DecNet-Games/Self-Healing-MCP-Runner#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DecNet-Games/Self-Healing-MCP-Runner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DecNet-Games/Self-Healing-MCP-Runner/issues"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

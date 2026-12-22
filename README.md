@@ -1,93 +1,84 @@
-# Self-Healing MCP Runner 🩹
+# Self-Healing MCP Runner
 
-> **One-liner:** An MCP server that lets AI agents run builds, detect errors, auto-fix common issues, and retry until a working prototype is stable.
+[![CI](https://github.com/DecNet-Games/Self-Healing-MCP-Runner/actions/workflows/ci.yml/badge.svg)](https://github.com/DecNet-Games/Self-Healing-MCP-Runner/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 🧠 Core Philosophy
-- **Agent's Job:** Decide.
-- **MCP's Job:** Execute + Stabilize.
-- **Human's Job:** Supervise (only if needed).
+Self-Healing MCP Runner is a Model Context Protocol server that helps coding
+agents recover from common Node.js build failures. It runs a command, captures
+structured output, classifies known failure patterns, applies a bounded fix
+where one is available, and retries up to three times.
 
-## 🚀 Features (MVP)
+## Tools
 
-### 1. MCP Server Core
-- Exposes tools: `run_command`, `get_last_error`, `get_fix_attempts`.
-- No UI. No Auth. No Cloud. Pure execution.
+| Tool | Purpose |
+| --- | --- |
+| `run_command` | Run a shell command with classification, bounded fixes and retries |
+| `get_last_error` | Return the most recently classified error |
+| `get_fix_attempts` | Return fixes attempted during the current session |
+| `project_doctor` | Check for a missing `package.json`, lockfile, `node_modules`, or TypeScript config |
+| `scan_and_fix` | Run project checks and apply the available setup fixes |
 
-### 2. Command Runner
-- Runs shell commands: `npm install`, `npm run build`, `next build`, etc.
-- Captures `stdout` + `stderr`.
-- Returns structured JSON results.
+Currently recognised failure patterns include missing dependencies, TypeScript
+compiler errors, ports already in use, and common JavaScript code errors. Code
+errors are reported back to the agent with file and line information instead of
+being edited automatically.
 
-### 3. Error Classification 🔍
-- **Dependency missing**
-- **TypeScript error**
-- **Next.js config error**
-- **Port already in use**
-- **Env variable missing**
-- *Implementation: Regex + String Matching (No ML).*
+## Quick start
 
-### 4. Auto-Fix Strategies 🛠️
-- **Missing package** → `npm install <pkg>`
-- **Port busy** → Assign new port
-- **Missing env** → Create placeholder `.env`
-- **TS Error** → Suggest patch
-
-### 5. Self-Healing Loop 🔄
-1. Run Command
-2. Error Detected
-3. Apply Fix
-4. Re-run Command
-5. (Max Retries: 3) → ✅ Stable or ❌ Hand off to human.
-
-### 6. Context Memory
-- Stores last command, error, and fix attempts in a local JSON file.
-- No database.
-
-### 7. Project Doctor (New 🩺)
-- **Proactive Health Check:** Scans `package.json`, checks for lockfile consistency, and verifies TypeScript setup.
-- **Output:** JSON report of issues.
-
-### 8. Scan & Fix (Magic Button ✨)
-- **Auto-pilot:** Runs the Doctor and automatically applies fixes for all detected issues.
-- **Iterative:** Fixes issues one by one until the project is healthy.
-
-
-## 🛠️ Quick Start (Universal Config)
-
-Add this to your **Claude Desktop** or **MCP Client** configuration (`claude_desktop_config.json`):
+Add the server to an MCP client that supports stdio servers:
 
 ```json
 {
   "mcpServers": {
     "self-healing-mcp": {
       "command": "npx",
-      "args": [
-        "-y",
-        "self-healing-mcp-vibe"
-      ]
+      "args": ["-y", "self-healing-mcp-vibe"]
     }
   }
 }
 ```
 
-## 📂 Folder Structure
-```
-self-healing-mcp/
-├─ src/
-│  ├─ server.ts        # MCP entry point
-│  ├─ runner.ts        # Command execution
-│  ├─ classify.ts      # Error regex matching
-│  ├─ fixes.ts         # Fix strategies
-│  ├─ loop.ts          # Retry logic
-│  └─ memory.ts        # Simple state file
-├─ examples/
-│  └─ nextjs-demo.md
-├─ package.json
-└─ README.md
+## Safety
+
+This server executes shell commands requested by its MCP client. A fix attempt
+can also run package-manager commands or create a placeholder `.env` entry.
+Connect it only to clients and projects you trust, and use your client's
+approval controls before running commands. See [SECURITY.md](SECURITY.md).
+
+## Development
+
+Requirements: Node.js 18 or newer.
+
+```bash
+npm ci
+npm test
+npm run build
 ```
 
-### 🩺 Manual Usage (CLI)
-You can also run the doctor directly in your terminal:
-```bash
-npx self-healing-mcp-vibe
+The test suite covers the error classifier and project doctor. GitHub Actions
+runs the same checks on Node.js 18, 20 and 22.
+
+## Project layout
+
+```text
+src/
+  server.ts    MCP server and tool definitions
+  runner.ts    Shell command execution
+  classify.ts  Failure-pattern classification
+  fixes.ts     Bounded fix strategies
+  loop.ts      Retry loop
+  doctor.ts    Project setup checks
+  memory.ts    Local session state
+tests/         Automated tests and manual verification scripts
+examples/      Example workflows
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). New failure patterns should include a
+test and a fix strategy that is safe to run without deleting files or rewriting
+source code automatically.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
